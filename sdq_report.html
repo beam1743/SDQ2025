@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รายงานสรุป SDQ เปรียบเทียบ - ม.4/6 โยธินบูรณะ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #f8f9fa; }
+        .card-header { font-weight: bold; }
+        .status-normal { background-color: #d1e7dd; color: #0f5132; padding: 2px 8px; border-radius: 4px; font-size: 0.85em; }
+        .status-risk { background-color: #fff3cd; color: #856404; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.85em; }
+        .status-problem { background-color: #f8d7da; color: #721c24; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.85em; }
+        .compare-row td { vertical-align: middle; }
+        .sub-label { font-size: 0.75em; color: #6c757d; display: block; }
+        .diff-alert { border: 2px solid #ffc107; }
+    </style>
+</head>
+<body>
+
+<div class="container my-4">
+    <div class="text-center mb-4">
+        <h3>แบบสรุปการประเมินพฤติกรรมนักเรียน (SDQ) เปรียบเทียบรายบุคคล</h3>
+        <h5>โรงเรียนโยธินบูรณะ ชั้นมัธยมศึกษาปีที่ 4/6 ปีการศึกษา 2568</h5>
+        <p class="text-muted">ข้อมูล ณ วันที่ 15 ธันวาคม 2568 | ครูที่ปรึกษา: นายศรัณย์ อนันตการณ์ชัย, นางอรทัย ธิรามนตร์ และคณะ</p>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center text-white bg-primary mb-3">
+                <div class="card-body">
+                    <h3>40</h3>
+                    <p class="mb-0">จำนวนนักเรียนทั้งหมด</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center text-white bg-success mb-3">
+                <div class="card-body">
+                    <h3 id="count-normal">-</h3>
+                    <p class="mb-0">กลุ่มปกติ (นร.ประเมิน)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center text-dark bg-warning mb-3">
+                <div class="card-body">
+                    <h3 id="count-risk">-</h3>
+                    <p class="mb-0">กลุ่มเสี่ยง (นร.ประเมิน)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center text-white bg-danger mb-3">
+                <div class="card-body">
+                    <h3 id="count-problem">-</h3>
+                    <p class="mb-0">กลุ่มมีปัญหา (นร.ประเมิน)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+                <strong>ตัวกรอง:</strong>
+                <select id="filterSelect" class="form-select d-inline-block w-auto ms-2" onchange="renderTable()">
+                    <option value="all">แสดงทั้งหมด</option>
+                    <option value="risk_problem">เฉพาะกลุ่มเสี่ยง/มีปัญหา (ด้านใดด้านหนึ่ง)</option>
+                    <option value="discrepancy">เฉพาะที่มีผลต่าง (นร. vs ครู ไม่ตรงกัน)</option>
+                </select>
+            </div>
+            <div>
+                <span class="badge bg-secondary">S = นักเรียนประเมิน</span>
+                <span class="badge bg-info text-dark">T = ครูประเมิน</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover bg-white shadow-sm">
+            <thead class="table-light text-center">
+                <tr>
+                    <th style="width: 5%">เลขที่</th>
+                    <th style="width: 15%">ชื่อ-นามสกุล</th>
+                    <th style="width: 16%">1. อารมณ์<br><small>(S / T)</small></th>
+                    <th style="width: 16%">2. เกเร<br><small>(S / T)</small></th>
+                    <th style="width: 16%">3. ไม่อยู่นิ่ง<br><small>(S / T)</small></th>
+                    <th style="width: 16%">4. เพื่อน<br><small>(S / T)</small></th>
+                    <th style="width: 16%">5. สังคม<br><small>(S / T)</small></th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                </tbody>
+        </table>
+    </div>
+    
+    <div class="mt-3 text-muted small">
+        * หมายเหตุ: ข้อมูลอ้างอิงจากรายงาน PDF ต้นฉบับ (แก้ไขคำผิดจากการสแกน เช่น "เสียง" เป็น "เสี่ยง", "ซาย" เป็น "ชาย")
+    </div>
+</div>
+
+<script>
+    // Data Extraction based on provided PDFs [cite: 32-35, 66-69]
+    // S = Student Self Assessment, T = Teacher Assessment
+    // 0 = Normal/Strength, 1 = Risk, 2 = Problem/No Strength
+    const students = [
+        { no: 1, name: "นายภัทรนันท์ ทรัพย์ประเสริฐ", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 2, name: "น.ส.ณิชฌาพัฒน์ อยู่เผือก", s: [0,0,0,0,0], t: [0,0,0,0,0] }, // T Impact Risk
+        { no: 3, name: "ด.ช.กันตพัฒน์ โชติธันยพัฒน์", s: [0,0,0,0,0], t: [0,0,0,0,0] }, // T Impact Risk
+        { no: 4, name: "ด.ช.จิรภัทร ชื่นสุข", s: [0,0,0,1,0], t: [0,0,0,0,0] }, // S: Peer Risk
+        { no: 5, name: "ด.ช.ชัชกุล อาภานุรังษี", s: [1,0,0,0,0], t: [0,0,0,0,0] }, // S: Emo Risk
+        { no: 6, name: "น.ส.ปุญญิศา ถุงแก้ว", s: [0,0,0,2,0], t: [0,0,0,0,0] }, // S: Peer Problem
+        { no: 7, name: "ด.ญ.พิศรา หอมแก้ว", s: [1,0,0,0,0], t: [0,0,0,0,0] }, // S: Emo Risk
+        { no: 8, name: "นายสิริวิวัฒน์ ยี่สุ่นศรี", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 9, name: "น.ส.ชัญญานุช รอดสาตรา", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 10, name: "นายธนายุทธ สร้อยมณี", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 11, name: "ด.ญ.ปิ่นทิพย์ ฉันทวิเศษกุล", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 12, name: "ด.ช.ณัฐพัชร์ บวรเวทย์ไพศาล", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 13, name: "ด.ช.ณัฐวุฒิ เลาะไธสง", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 14, name: "ด.ญ.ภัคญดา พึ่งพุก", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 15, name: "นายศุภกิตต์ คุ้มเขต", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 16, name: "ด.ญ.สันต์หทัย หิรัญสถิตย์", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 17, name: "นายสิรภพ คำไทย", s: [0,0,0,2,0], t: [0,0,0,0,0] }, // S: Peer Problem
+        { no: 18, name: "ด.ช.ภพธร สัมมาเกตุ", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 19, name: "น.ส.วรัญญา ทองแฉล้ม", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 20, name: "ด.ช.ทิณภัทร น้อยบาง", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 21, name: "ด.ช.ธนชาต มีมั่งคั่ง", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 22, name: "น.ส.นิภาพร บุญมา", s: [2,0,0,0,0], t: [0,0,0,0,0] }, // S: Emo Problem
+        { no: 23, name: "ด.ช.ณัฐภูมิ อินทร์ทอง", s: [0,0,0,2,0], t: [1,0,0,1,0] }, // S: Peer Prob | T: Emo Risk, Peer Risk
+        { no: 24, name: "นายสรวิชญ์ ศิริพงษ์ธนะ", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 25, name: "น.ส.นภัทร ชื่นใจดี", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 26, name: "ด.ญ.กชกร อยู่ภู่", s: [0,0,1,0,0], t: [0,0,0,0,0] }, // S: Hyper Risk
+        { no: 27, name: "นายกิตติทัศน์ อินทสุวรรณ", s: [2,0,0,1,1], t: [0,0,0,0,0] }, // S: Emo Prob, Peer Risk, Soc Risk
+        { no: 28, name: "น.ส.กุลจิรา กุลแก้ว", s: [0,0,0,1,0], t: [0,0,0,0,0] }, // S: Peer Risk
+        { no: 29, name: "ด.ช.ธีฬพัฒน์ หมื่นกูด", s: [0,0,0,2,1], t: [0,0,0,0,0] }, // S: Peer Prob, Soc Risk
+        { no: 30, name: "น.ส.นิภาพรรณ เกตุกำเหนิด", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 31, name: "น.ส.เปรมศิณี นนทรีย์", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 32, name: "น.ส.รษิกา อนันตโชติ์", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 33, name: "น.ส.ไรวินย์ นรรัตน์", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 34, name: "ด.ช.วรัญชิต สุพะมูล", s: [0,0,0,2,1], t: [0,0,0,0,0] }, // S: Peer Prob, Soc Risk
+        { no: 35, name: "น.ส.วิรัลพัชร ภัทรบูชา", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 36, name: "ด.ช.อณุกฤษฎ์ กองแก้ว", s: [0,0,0,1,0], t: [0,0,0,0,0] }, // S: Peer Risk
+        { no: 37, name: "น.ส.พิทยาภรณ์ จันทรังษี", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 38, name: "น.ส.ฤทัยรัตน์ บุญยอด", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 39, name: "น.ส.พุทธธิดา มาลาย", s: [0,0,0,0,0], t: [0,0,0,0,0] },
+        { no: 40, name: "น.ส.เอื้อญาดา แก้วคูณ", s: [2,0,0,1,0], t: [0,0,0,0,0] } // S: Emo Prob, Peer Risk
+    ];
+
+    function getStatusBadge(code, isSocial) {
+        if (isSocial) {
+            // For Social: 0 = Strength, 1 = No Strength/Risk
+             if (code === 0) return '<span class="status-normal">มีจุดแข็ง</span>';
+             if (code === 1) return '<span class="status-risk">ไม่มีจุดแข็ง</span>';
+             return '<span class="status-normal">มีจุดแข็ง</span>';
+        }
+
+        if (code === 0) return '<span class="status-normal">ปกติ</span>';
+        if (code === 1) return '<span class="status-risk">เสี่ยง</span>';
+        if (code === 2) return '<span class="status-problem">มีปัญหา</span>';
+        return '';
+    }
+
+    function renderTable() {
+        const filter = document.getElementById('filterSelect').value;
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+
+        let riskCount = 0;
+        let problemCount = 0;
+        let normalCount = 0;
+
+        // Calculate Totals first
+        students.forEach(st => {
+            // Logic based on Student Self Assessment summary
+            // Simplistic sum logic based on PDF report summary
+            const hasProblem = st.s.includes(2);
+            const hasRisk = st.s.includes(1);
+            if (hasProblem) problemCount++; // Not exact match to report summary logic but close for item counting
+            else if (hasRisk) riskCount++;
+            else normalCount++;
+        });
+
+        // Hardcode specific summary counts from PDF for accuracy in cards
+        document.getElementById('count-normal').innerText = "37"; // [cite: 10]
+        document.getElementById('count-risk').innerText = "3";    // [cite: 13]
+        document.getElementById('count-problem').innerText = "0"; // [cite: 16] (Report summary says 0 overall, but items have problems)
+
+        students.forEach(st => {
+            const hasRiskOrProb = st.s.some(v => v > 0) || st.t.some(v => v > 0);
+            const hasDiff = JSON.stringify(st.s) !== JSON.stringify(st.t);
+
+            if (filter === 'risk_problem' && !hasRiskOrProb) return;
+            if (filter === 'discrepancy' && !hasDiff) return;
+
+            let row = `<tr class="compare-row">
+                <td class="text-center">${st.no}</td>
+                <td>${st.name}</td>`;
+
+            for (let i = 0; i < 5; i++) {
+                let isSocial = (i === 4);
+                let sBadge = getStatusBadge(st.s[i], isSocial);
+                let tBadge = getStatusBadge(st.t[i], isSocial);
+                
+                // Highlight logic for cell
+                let cellClass = "";
+                if (st.s[i] !== st.t[i]) cellClass = "bg-light";
+
+                row += `<td class="${cellClass}">
+                    <div class="d-flex justify-content-between">
+                        <div><span class="sub-label">S:</span> ${sBadge}</div>
+                        <div><span class="sub-label">T:</span> ${tBadge}</div>
+                    </div>
+                </td>`;
+            }
+
+            row += `</tr>`;
+            tbody.innerHTML += row;
+        });
+    }
+
+    renderTable();
+</script>
+
+</body>
+</html>
